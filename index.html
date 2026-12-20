@@ -1,250 +1,1489 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" class="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#4f46e5" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Typeless" />
   <title>My Typeless — 개인용 AI 음성 받아쓰기</title>
+
+  <!-- Inline SVG Favicon & Apple Touch Icon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='120' fill='url(%23g)'/%3E%3Cpath d='M256 128a52 52 0 0 0-52 52v84a52 52 0 0 0 104 0v-84a52 52 0 0 0-52-52z' fill='%23ffffff'/%3E%3Cpath d='M164 252a16 16 0 0 1 32 0 60 60 0 0 0 120 0 16 16 0 0 1 32 0 92 92 0 0 1-76 90.6V376h40a16 16 0 0 1 0 32H200a16 16 0 0 1 0-32h40v-33.4A92 92 0 0 1 164 252z' fill='%23ffffff'/%3E%3Cpath d='M380 108l10 26 26 10-26 10-10 26-10-26-26-10 26-10 10-26z' fill='%23fde047'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='120' fill='url(%23g)'/%3E%3Cpath d='M256 128a52 52 0 0 0-52 52v84a52 52 0 0 0 104 0v-84a52 52 0 0 0-52-52z' fill='%23ffffff'/%3E%3Cpath d='M164 252a16 16 0 0 1 32 0 60 60 0 0 0 120 0 16 16 0 0 1 32 0 92 92 0 0 1-76 90.6V376h40a16 16 0 0 1 0 32H200a16 16 0 0 1 0-32h40v-33.4A92 92 0 0 1 164 252z' fill='%23ffffff'/%3E%3Cpath d='M380 108l10 26 26 10-26 10-10 26-10-26-26-10 26-10 10-26z' fill='%23fde047'/%3E%3C/svg%3E" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'Apple SD Gothic Neo', 'Noto Sans KR', 'sans-serif'],
+          },
+          boxShadow: {
+            soft: '0 4px 24px -4px rgba(15, 23, 42, 0.06), 0 1px 2px 0 rgba(15, 23, 42, 0.04)',
+            glowRed: '0 0 0 10px rgba(239, 68, 68, 0.18)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Fonts: Inter & Pretendard -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+
   <style>
-    :root {
-      --bg: #f8fafc;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --primary: #4f46e5;
-      --primary-hover: #4338ca;
-      --ok: #16a34a;
-      --err: #dc2626;
-    }
-    * { box-sizing: border-box; }
     body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      -webkit-tap-highlight-color: transparent;
     }
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      background: rgba(255,255,255,0.92);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+
+    @keyframes wavePulse {
+      0%, 100% { transform: scaleY(0.28); }
+      50% { transform: scaleY(1); }
     }
-    .brand { font-weight: 700; font-size: 17px; }
-    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; }
-    button {
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 13px;
-      cursor: pointer;
+    .wave-bar {
+      animation: wavePulse 0.85s ease-in-out infinite;
+      transform-origin: center;
     }
-    button:hover { background: #f1f5f9; }
-    button.primary {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-      font-weight: 600;
+    .wave-bar:nth-child(2) { animation-delay: 0.12s; }
+    .wave-bar:nth-child(3) { animation-delay: 0.24s; }
+    .wave-bar:nth-child(4) { animation-delay: 0.36s; }
+    .wave-bar:nth-child(5) { animation-delay: 0.48s; }
+    .wave-bar:nth-child(6) { animation-delay: 0.2s; }
+    .wave-bar:nth-child(7) { animation-delay: 0.32s; }
+
+    @keyframes recordRipple {
+      0% { transform: scale(1); opacity: 0.55; }
+      100% { transform: scale(1.5); opacity: 0; }
     }
-    button.primary:hover { background: var(--primary-hover); }
-    .dot {
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      margin-right: 6px;
-      background: var(--err);
+    .record-ripple {
+      animation: recordRipple 1.5s cubic-bezier(0.2, 0.7, 0.3, 1) infinite;
     }
-    .dot.ok { background: var(--ok); }
-    main {
-      max-width: 820px;
-      margin: 20px auto;
-      padding: 0 16px 48px;
-      display: grid;
-      gap: 14px;
+
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
     }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      display: grid;
-      gap: 12px;
+    .shimmer-bg {
+      background: linear-gradient(90deg, rgba(148,163,184,0.12) 25%, rgba(148,163,184,0.25) 50%, rgba(148,163,184,0.12) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite linear;
     }
-    .styles { display: flex; gap: 8px; flex-wrap: wrap; }
-    .styles button.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-    textarea, input, select {
-      width: 100%;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      font-size: 14px;
-      font-family: inherit;
-      background: #fff;
-      color: var(--text);
-    }
-    textarea { min-height: 120px; resize: vertical; }
-    .rec-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-    .rec-btn {
-      width: 64px;
-      height: 64px;
-      border-radius: 50%;
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      font-size: 24px;
-      font-weight: 700;
-    }
-    .rec-btn.recording { background: var(--err); }
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15,23,42,0.5);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      width: 100%;
-      max-width: 440px;
-      background: var(--card);
-      border-radius: 16px;
-      padding: 20px;
-      display: grid;
-      gap: 12px;
-    }
-    .status { font-size: 13px; color: var(--muted); white-space: pre-wrap; }
-    .status.err { color: var(--err); }
-    .status.ok { color: var(--ok); }
-    .handsfree {
-      position: fixed;
-      inset: 0;
-      background: #312e81;
-      color: #fff;
-      z-index: 60;
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 16px;
-      padding: 24px;
-      text-align: center;
-    }
-    .handsfree.open { display: flex; }
   </style>
 </head>
-<body>
-  <header>
-    <div class="brand">My Typeless</div>
-    <div class="toolbar">
-      <button id="openApiBtn" type="button"><span id="apiDot" class="dot"></span>API 설정</button>
-      <button id="openHandsfreeBtn" type="button">핸즈프리 모드</button>
-      <button id="copyBtn" type="button">결과 복사</button>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200 antialiased selection:bg-indigo-500/20">
+
+  <!-- ===================================================================== -->
+  <!-- Top Sticky Navigation Header                                          -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-slate-50/90 dark:bg-slate-950/90 border-b border-slate-200/80 dark:border-slate-800/80">
+    <div class="max-w-4xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- App Icon & Title -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-sm shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white leading-none truncate">My Typeless</h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 hidden sm:block">말하면 깔끔한 글로 정리해 드려요</p>
+        </div>
+      </div>
+
+      <!-- Header Buttons -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <!-- API Settings Button -->
+        <button id="openApiBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Gemini API 설정">
+          <span id="apiStatusDot" class="w-2 h-2 rounded-full bg-red-500 shrink-0"></span>
+          <span>API 설정</span>
+        </button>
+
+        <!-- Personal Dictionary Button -->
+        <button id="openDictBtn" type="button" class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="개인 사전">
+          <svg class="w-4 h-4 text-indigo-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+          </svg>
+          <span class="hidden md:inline">사전</span>
+          <span id="dictCountBadge" class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0</span>
+        </button>
+
+        <!-- History Button -->
+        <button id="openHistoryBtn" type="button" class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="최근 기록">
+          <svg class="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span class="hidden md:inline">기록</span>
+          <span id="historyCountBadge" class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0</span>
+        </button>
+
+        <!-- Dark/Light Mode Toggle -->
+        <button id="themeToggleBtn" type="button" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="테마 전환" aria-label="다크 모드 전환">
+          <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+          </svg>
+          <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+          </svg>
+        </button>
+      </div>
     </div>
   </header>
 
-  <main>
-    <section class="card">
-      <div class="styles" id="styleBar">
-        <button type="button" class="active" data-style="기본 정돈">기본 정돈</button>
-        <button type="button" data-style="비즈니스/이메일">비즈니스/이메일</button>
-        <button type="button" data-style="메신저/카톡">메신저/카톡</button>
-        <button type="button" data-style="블로그 초안">블로그 초안</button>
-        <button type="button" data-style="핵심 요약/불릿">핵심 요약/불릿</button>
-        <button type="button" data-style="영어 번역">영어 번역</button>
-        <button type="button" data-style="일본어 번역">일본어 번역</button>
-      </div>
-      <div class="rec-row">
-        <button id="recBtn" class="rec-btn" type="button" aria-label="녹음">●</button>
+  <!-- ===================================================================== -->
+  <!-- Main Workspace                                                        -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 py-5 sm:py-7 space-y-5">
+
+    <!-- Prominent Giant Hands-Free Mode Banner Card -->
+    <button id="openHandsFreeBtn" type="button" class="w-full flex items-center justify-between gap-3 px-4 py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white shadow-md shadow-indigo-500/20 transition active:scale-[0.99]">
+      <div class="flex items-center gap-3 text-left">
+        <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15" />
+          </svg>
+        </div>
         <div>
-          <div id="recLabel" style="font-weight:600;">눌러서 말하거나 직접 입력하세요</div>
-          <div class="status" id="modelCaption">모델: gemini-3.5-flash-lite</div>
+          <p class="text-sm sm:text-base font-bold leading-tight">초대형 핸즈프리 모드 열기</p>
+          <p class="text-[11px] sm:text-xs text-indigo-100 mt-0.5">손등이나 팔꿈치로 화면 아무 곳이나 톡 쳐서 바로 녹음</p>
         </div>
       </div>
-      <textarea id="inputText" placeholder="음성 인식 결과나 메모를 여기에 입력/붙여넣기 하세요."></textarea>
-      <div style="display:flex; gap:8px; justify-content:flex-end;">
-        <button id="clearBtn" type="button">지우기</button>
-        <button id="polishBtn" class="primary" type="button">AI 다듬기</button>
+      <svg class="w-5 h-5 shrink-0 opacity-85" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+      </svg>
+    </button>
+
+    <!-- Style Selector Pills & High-Accuracy Audio Mode Toggle -->
+    <section aria-label="상황별 스타일 프리셋" class="space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">상황별 스타일</span>
+        <button id="audioModeToggle" type="button" class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="음성을 녹음해 Gemini AI로 직접 전송합니다">
+          <span id="audioModeDot" class="w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-600 transition-colors"></span>
+          <span>🎙️ 고정밀 오디오 모드</span>
+        </button>
+      </div>
+
+      <div id="presetContainer" class="flex flex-wrap gap-2">
+        <button data-preset="default" type="button" class="preset-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all border">✨ 기본 정돈</button>
+        <button data-preset="business" type="button" class="preset-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all border">💼 비즈니스/이메일</button>
+        <button data-preset="messenger" type="button" class="preset-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all border">💬 메신저/카톡</button>
+        <button data-preset="blog" type="button" class="preset-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all border">✍️ 블로그 초안</button>
+        <button data-preset="summary" type="button" class="preset-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all border">📌 핵심 요약/불릿</button>
+        <button data-preset="translate_en" type="button" class="preset-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all border">🇺🇸 영어 번역</button>
+        <button data-preset="translate_ja" type="button" class="preset-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all border">🇯🇵 일본어 번역</button>
       </div>
     </section>
 
-    <section class="card">
-      <div style="font-weight:600;">다듬어진 결과</div>
-      <textarea id="outputText" readonly placeholder="AI 다듬기 결과가 여기에 표시됩니다."></textarea>
-      <div class="status" id="mainStatus"></div>
+    <!-- Main Recording & Live Dictation Card -->
+    <section class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-soft p-5 sm:p-7">
+      <div class="flex flex-col items-center text-center">
+        <div class="relative flex items-center justify-center my-2">
+          <div id="recordRipple" class="hidden absolute inset-0 rounded-full bg-red-500/30 record-ripple pointer-events-none"></div>
+          <button id="recordBtn" type="button" class="relative z-10 w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white flex items-center justify-center shadow-lg shadow-indigo-500/25 transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-indigo-500/30" aria-label="녹음 시작 또는 중지">
+            <svg id="micIcon" class="w-8 h-8 sm:w-9 sm:h-9" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
+            </svg>
+            <svg id="stopIcon" class="w-8 h-8 sm:w-9 sm:h-9 hidden" fill="currentColor" viewBox="0 0 24 24">
+              <rect x="6.5" y="6.5" width="11" height="11" rx="2.5" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="mt-3 min-h-[38px] flex flex-col items-center justify-center">
+          <div id="waveformIndicator" class="hidden items-center gap-1 h-6 mb-1">
+            <span class="wave-bar w-1 h-4 rounded-full bg-red-500"></span>
+            <span class="wave-bar w-1 h-6 rounded-full bg-red-500"></span>
+            <span class="wave-bar w-1 h-5 rounded-full bg-red-500"></span>
+            <span class="wave-bar w-1 h-6 rounded-full bg-red-500"></span>
+            <span class="wave-bar w-1 h-4 rounded-full bg-red-500"></span>
+            <span class="wave-bar w-1 h-5 rounded-full bg-red-500"></span>
+            <span class="wave-bar w-1 h-3 rounded-full bg-red-500"></span>
+          </div>
+          <p id="recordStatusText" class="text-sm font-medium text-slate-700 dark:text-slate-200">
+            버튼을 탭하거나 <kbd class="hidden sm:inline-block px-1.5 py-0.5 text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-md">Space</kbd><span class="hidden sm:inline"> 를 길게 눌러</span> 말해보세요
+          </p>
+          <p id="recordSubStatus" class="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
+            말을 멈추면 AI가 군더더기를 없애고 깔끔하게 정돈합니다
+          </p>
+        </div>
+      </div>
+
+      <!-- Live Speech Recognition / Direct Input -->
+      <div class="mt-5 pt-5 border-t border-slate-100 dark:border-slate-800/80">
+        <div class="flex items-center justify-between mb-2">
+          <label for="rawTextInput" class="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+            <span>실시간 받아쓰기 / 직접 입력</span>
+            <span id="liveBadge" class="hidden px-1.5 py-0.5 rounded text-[10px] font-semibold bg-red-50 dark:bg-red-950/60 text-red-600 dark:text-red-400">LIVE</span>
+          </label>
+          <button id="clearRawBtn" type="button" class="text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition">지우기</button>
+        </div>
+        <textarea id="rawTextInput" rows="3" placeholder="마이크로 말하면 여기에 표시됩니다. 텍스트를 직접 붙여넣고 'AI 다듬기'를 눌러도 됩니다." class="w-full rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 px-4 py-3 text-sm text-slate-800 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 resize-y transition"></textarea>
+
+        <div class="mt-3 flex items-center justify-between gap-2">
+          <span id="activeModelHint" class="text-[11px] text-slate-400 dark:text-slate-500 truncate">모델: gemini-3.5-flash-lite</span>
+          <button id="polishBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-indigo-600 hover:bg-slate-800 dark:hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold shadow-sm transition active:scale-[0.98] disabled:opacity-50 shrink-0">
+            <span>✨ AI 다듬기</span>
+          </button>
+        </div>
+      </div>
     </section>
+
+    <!-- Polished Result Card -->
+    <section class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-soft p-5 sm:p-7 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+            </svg>
+          </span>
+          <h2 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">다듬어진 결과</h2>
+          <span id="activePresetLabel" class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">기본 정돈</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span id="charCountLabel" class="text-xs text-slate-400 dark:text-slate-500">0자</span>
+          <button id="copyOutputBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition active:scale-95 disabled:opacity-40" disabled>
+            <span>📋 복사하기</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Loading Skeleton -->
+      <div id="outputLoading" class="hidden space-y-2.5 py-4">
+        <div class="h-4 rounded-lg shimmer-bg w-5/6"></div>
+        <div class="h-4 rounded-lg shimmer-bg w-full"></div>
+        <div class="h-4 rounded-lg shimmer-bg w-2/3"></div>
+        <p class="text-xs text-indigo-500 dark:text-indigo-400 font-medium pt-1">AI가 문장을 깔끔하게 다듬고 있습니다...</p>
+      </div>
+
+      <!-- Editable Result Textarea -->
+      <div id="outputContentWrap">
+        <textarea id="polishedOutput" rows="5" placeholder="녹음을 마치거나 'AI 다듬기'를 누르면 여기에 완성된 글이 나타납니다." class="w-full rounded-2xl bg-slate-50/70 dark:bg-slate-950/50 border border-slate-200/80 dark:border-slate-800 px-4 py-3.5 text-base leading-relaxed text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 resize-y transition"></textarea>
+      </div>
+
+      <!-- One-Click Refinement Chips & Custom Follow-Up Refinement -->
+      <div class="pt-2 space-y-3 border-t border-slate-100 dark:border-slate-800/80">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[11px] font-semibold text-slate-400 dark:text-slate-500 mr-1">원클릭 수정:</span>
+          <button data-edit="더 짧고 간결하게 줄여줘" type="button" class="quick-edit-chip px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-indigo-950/60 dark:hover:text-indigo-300 transition">더 짧게</button>
+          <button data-edit="더 정중하고 격식 있는 어조로 바꿔줘" type="button" class="quick-edit-chip px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-indigo-950/60 dark:hover:text-indigo-300 transition">더 정중하게</button>
+          <button data-edit="읽기 편하고 자연스러운 말투로 다듬어줘" type="button" class="quick-edit-chip px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-indigo-950/60 dark:hover:text-indigo-300 transition">더 자연스럽게</button>
+          <button data-edit="핵심 내용만 불릿 목록으로 정리해줘" type="button" class="quick-edit-chip px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-indigo-950/60 dark:hover:text-indigo-300 transition">핵심만 불릿으로</button>
+          <button data-edit="문맥에 어울리는 적절한 이모지를 자연스럽게 추가해줘" type="button" class="quick-edit-chip px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-indigo-950/60 dark:hover:text-indigo-300 transition">이모지 추가</button>
+        </div>
+
+        <form id="customEditForm" class="flex items-center gap-2">
+          <input id="customEditInput" type="text" placeholder="원하는 수정 요청 입력... (예: 마지막 문장만 부드럽게 바꿔줘)" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+          <button type="submit" class="px-4 py-2.5 rounded-xl bg-slate-800 dark:bg-slate-700 hover:bg-slate-700 dark:hover:bg-slate-600 text-white text-xs sm:text-sm font-medium transition shrink-0">적용</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Privacy Notice -->
+    <footer class="text-center pb-6">
+      <p class="text-[11px] text-slate-400 dark:text-slate-500">
+        API 키·개인 사전·기록은 외부 서버가 아닌 이 브라우저의 로컬 저장소에만 안전하게 보관됩니다.
+      </p>
+    </footer>
   </main>
 
-  <div class="handsfree" id="handsfreeOverlay">
-    <div style="font-size:24px; font-weight:700;">핸즈프리 녹음 모드</div>
-    <div id="hfStatus">화면 아무 곳이나 탭해 녹음 시작/종료</div>
-    <button id="closeHandsfreeBtn" type="button">닫기</button>
+  <!-- ===================================================================== -->
+  <!-- Fullscreen Hands-Free Mode Overlay                                    -->
+  <!-- ===================================================================== -->
+  <div id="handsFreeOverlay" class="hidden fixed inset-0 z-50 flex flex-col bg-slate-900 text-white select-none transition-colors duration-300">
+    <div class="px-4 py-3 flex items-center justify-between gap-2 bg-black/20 backdrop-blur-sm">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="px-2.5 py-1 rounded-lg bg-white/15 text-xs font-bold tracking-wide">핸즈프리</span>
+        <span id="hfPresetBadge" class="text-xs text-white/80 truncate">기본 정돈</span>
+      </div>
+      <label class="inline-flex items-center gap-2 text-xs font-medium cursor-pointer shrink-0">
+        <input id="hfAutoCopyToggle" type="checkbox" class="w-4 h-4 rounded accent-emerald-400" checked />
+        <span>완료 시 자동 복사</span>
+      </label>
+    </div>
+
+    <button id="hfTouchArea" type="button" class="flex-1 w-full flex flex-col items-center justify-center p-6 text-center focus:outline-none active:opacity-90 transition">
+      <div id="hfIconWrap" class="w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-white/15 flex items-center justify-center mb-6 transition-transform">
+        <svg id="hfMicSvg" class="w-14 h-14 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
+        </svg>
+        <svg id="hfSpinnerSvg" class="w-14 h-14 text-white animate-spin hidden" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+          <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+        </svg>
+        <svg id="hfCheckSvg" class="w-14 h-14 text-white hidden" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+        </svg>
+      </div>
+
+      <h2 id="hfStatusTitle" class="text-2xl sm:text-3xl font-extrabold tracking-tight">화면 아무 곳이나 탭해서 녹음</h2>
+      <p id="hfStatusSub" class="text-sm sm:text-base text-white/75 mt-2">손등이나 팔꿈치로도 편하게 누를 수 있어요</p>
+
+      <div id="hfPreviewBox" class="hidden mt-6 w-full max-w-2xl max-h-[34vh] overflow-y-auto rounded-2xl bg-black/25 backdrop-blur-xs p-4 sm:p-5 text-left text-lg sm:text-xl leading-relaxed font-medium text-white whitespace-pre-wrap"></div>
+    </button>
+
+    <div class="p-4 pb-6 bg-black/25 backdrop-blur-sm grid grid-cols-2 gap-3">
+      <button id="hfCopyBtn" type="button" class="py-4 rounded-2xl bg-white text-slate-900 font-bold text-base shadow-lg active:scale-95 transition disabled:opacity-40" disabled>
+        복사하기
+      </button>
+      <button id="hfCloseBtn" type="button" class="py-4 rounded-2xl bg-white/15 hover:bg-white/25 text-white font-bold text-base active:scale-95 transition">
+        일반 모드로 돌아가기
+      </button>
+    </div>
   </div>
 
-  <div class="modal-backdrop" id="apiModal">
-    <div class="modal">
-      <div style="font-weight:700; font-size:16px;">Gemini API 설정</div>
-      <div class="status">키는 이 브라우저(localStorage)에만 저장됩니다.</div>
-      <label style="font-size:13px;">API 키 (AQ... 또는 AIzaSy...)</label>
-      <input id="apiKeyInput" type="password" placeholder="AQ... 또는 AIzaSy..." autocomplete="off" />
-      <label style="font-size:13px;">모델 선택</label>
-      <select id="modelSelect">
-        <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (기본 추천)</option>
-        <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
-        <option value="gemini-2.5-flash">gemini-2.5-flash</option>
-        <option value="gemini-2.0-flash">gemini-2.0-flash</option>
-      </select>
-      <label style="font-size:13px;">직접 모델 ID 입력 (선택)</label>
-      <input id="customModelInput" type="text" placeholder="비워두면 위 선택 사용 (예: gemini-3.5-flash-lite)" />
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button id="testApiBtn" type="button">연결 테스트</button>
-        <button id="saveApiBtn" class="primary" type="button">저장하기</button>
-        <button id="closeApiBtn" type="button">닫기</button>
+  <!-- ===================================================================== -->
+  <!-- Gemini API Key Settings Modal                                         -->
+  <!-- ===================================================================== -->
+  <div id="apiModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/55 backdrop-blur-xs">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-900 dark:text-white">Gemini API 설정</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">키는 오직 이 브라우저에만 저장됩니다.</p>
+        </div>
+        <button id="closeApiBtn" type="button" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
       </div>
-      <div class="status" id="apiStatus"></div>
+
+      <div class="p-6 space-y-4">
+        <div>
+          <label for="apiKeyInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Google Gemini API 키</label>
+          <div class="relative">
+            <input id="apiKeyInput" type="password" autocomplete="off" placeholder="AQ... 또는 AIzaSy..." class="w-full pl-3.5 pr-11 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+            <button id="toggleApiKeyVisBtn" type="button" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200" title="키 보기/숨기기">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-1.5">Google AI Studio에서 발급받은 API 키를 입력하세요.</p>
+        </div>
+
+        <div>
+          <label for="modelSelect" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Gemini 모델 선택</label>
+          <select id="modelSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40">
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (기본 추천)</option>
+            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+            <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+            <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="customModelInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">직접 모델 ID 입력 (선택)</label>
+          <input id="customModelInput" type="text" autocomplete="off" placeholder="비워두면 위 선택 사용 (예: gemini-3.5-flash-lite)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+        </div>
+
+        <div id="apiTestStatus" class="hidden px-3.5 py-2.5 rounded-xl text-xs font-medium break-words"></div>
+
+        <div class="flex flex-wrap items-center gap-2 pt-2">
+          <button id="testApiBtn" type="button" class="flex-1 py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold transition">
+            연결 테스트
+          </button>
+          <button id="saveApiBtn" type="button" class="flex-1 py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition">
+            저장하기
+          </button>
+        </div>
+        <button id="deleteApiBtn" type="button" class="w-full py-2 rounded-xl text-xs font-medium text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 transition">
+          저장된 API 키 삭제
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- Personal Dictionary Modal                                             -->
+  <!-- ===================================================================== -->
+  <div id="dictModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/55 backdrop-blur-xs">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-md max-h-[82vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-900 dark:text-white">개인 사전</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">자주 쓰는 고유명사·브랜드명을 등록하면 정확히 표기합니다.</p>
+        </div>
+        <button id="closeDictBtn" type="button" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="dictAddForm" class="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center gap-2 bg-slate-50/50 dark:bg-slate-950/30">
+        <input id="dictTermInput" type="text" required placeholder="예: My Typeless, 고유명사 입력" class="flex-1 px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+        <button type="submit" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition shrink-0">추가</button>
+      </form>
+
+      <div id="dictChipsWrap" class="flex-1 overflow-y-auto p-5 flex flex-wrap content-start gap-2"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- Local History Modal / Drawer                                          -->
+  <!-- ===================================================================== -->
+  <div id="historyDrawerOverlay" class="hidden fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-xs flex justify-end">
+    <aside class="w-full max-w-md bg-white dark:bg-slate-900 h-full shadow-2xl border-l border-slate-200 dark:border-slate-800 flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-900 dark:text-white">최근 기록</h3>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">최근 30개 기록이 로컬에 저장됩니다</p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="clearAllHistoryBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50 transition">전체 삭제</button>
+          <button id="closeHistoryBtn" type="button" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="clearConfirmBar" class="hidden px-5 py-3 bg-red-50 dark:bg-red-950/40 border-b border-red-200/70 dark:border-red-900/60 flex items-center justify-between gap-2 text-xs">
+        <span class="text-red-700 dark:text-red-300 font-medium">모든 기록을 삭제할까요?</span>
+        <div class="flex items-center gap-1.5">
+          <button id="cancelClearHistoryBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">취소</button>
+          <button id="confirmClearHistoryBtn" type="button" class="px-2.5 py-1 rounded-lg bg-red-600 text-white font-semibold">삭제</button>
+        </div>
+      </div>
+
+      <div id="historyList" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+    </aside>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 translate-y-3 transition-all duration-200 max-w-[90vw]">
+    <div class="px-4 py-2.5 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-medium shadow-xl text-center">
+      <span id="toastText">알림</span>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = 'my_typeless_api_key_v1';
-    const STORAGE_MODEL = 'my_typeless_model_v1';
-    const STORAGE_CUSTOM_MODEL = 'my_typeless_custom_model_v1';
+    document.addEventListener("DOMContentLoaded", function () {
+      // =====================================================================
+      // 1. Dynamic PWA Manifest Injection
+      // =====================================================================
+      (function injectDynamicPWAManifest() {
+        try {
+          var svgIcon = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><defs><linearGradient id='g' x1='0%' y1='0%' x2='100%' y2='100%'><stop offset='0%' stop-color='#4f46e5'/><stop offset='100%' stop-color='#7c3aed'/></linearGradient></defs><rect width='512' height='512' rx='120' fill='url(#g)'/><path d='M256 128a52 52 0 0 0-52 52v84a52 52 0 0 0 104 0v-84a52 52 0 0 0-52-52z' fill='#ffffff'/><path d='M164 252a16 16 0 0 1 32 0 60 60 0 0 0 120 0 16 16 0 0 1 32 0 92 92 0 0 1-76 90.6V376h40a16 16 0 0 1 0 32H200a16 16 0 0 1 0-32h40v-33.4A92 92 0 0 1 164 252z' fill='#ffffff'/><path d='M380 108l10 26 26 10-26 10-10 26-10-26-26-10 26-10 10-26z' fill='#fde047'/></svg>";
+          var svgDataUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgIcon);
+          var manifest = {
+            name: "My Typeless",
+            short_name: "Typeless",
+            description: "개인용 AI 음성 받아쓰기 & 문장 정돈 앱",
+            start_url: ".",
+            display: "standalone",
+            background_color: "#0f172a",
+            theme_color: "#4f46e5",
+            icons: [
+              { src: svgDataUrl, sizes: "any", type: "image/svg+xml", purpose: "any maskable" }
+            ]
+          };
+          var blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+          var link = document.createElement("link");
+          link.rel = "manifest";
+          link.href = URL.createObjectURL(blob);
+          document.head.appendChild(link);
+        } catch (e) {}
+      })();
 
-    const apiModal = document.getElementById('apiModal');
-    const apiKeyInput = document.getElementById('apiKeyInput');
-    const modelSelect = document.getElementById('modelSelect');
-    const customModelInput = document.getElementById('customModelInput');
-    const apiStatus = document.getElementById('apiStatus');
-    const apiDot = document.getElementById('apiDot');
-    const modelCaption = document.getElementById('modelCaption');
-    const mainStatus = document.getElementById('mainStatus');
-    const inputText = document.getElementById('inputText');
-    const outputText = document.getElementById('outputText');
+      // =====================================================================
+      // 2. Constants & State
+      // =====================================================================
+      var STORAGE_KEYS = {
+        API_KEY: "my_typeless_api_key",
+        MODEL: "my_typeless_model",
+        CUSTOM_MODEL: "my_typeless_custom_model",
+        THEME: "my_typeless_theme",
+        DICT: "my_typeless_dictionary",
+        HISTORY: "my_typeless_history",
+        PRESET: "my_typeless_preset",
+        HF_AUTOCOPY: "my_typeless_hf_autocopy"
+      };
 
-    let currentStyle = '기본 정돈';
-    let recognition = null;
-    let isRecording = false;
+      var DEFAULT_MODEL = "gemini-3.5-flash-lite";
 
-    function getActiveModel() {
-      const custom = (customModelInput.value || localStorage.getItem(STORAGE_CUSTOM_MODEL) || '').trim();
-      return custom || modelSelect.
+      var PRESETS = {
+        default: {
+          label: "기본 정돈",
+          instruction: "군더더기('음', '어', '그게' 등)를 제거하고 말실수 정정을 반영해 자연스럽고 깔끔한 한국어 표준 문장으로 정돈하세요."
+        },
+        business: {
+          label: "비즈니스/이메일",
+          instruction: "정중하고 간결한 업무용 비즈니스 이메일/보고 문체로 다듬으세요. 핵심이 명확히 드러나게 문단을 나누세요."
+        },
+        messenger: {
+          label: "메신저/카톡",
+          instruction: "카카오톡이나 슬랙 등 메신저에 바로 보낼 수 있도록 부드럽고 친근한 대화체로 짧고 읽기 편하게 다듬으세요."
+        },
+        blog: {
+          label: "블로그 초안",
+          instruction: "독자에게 말을 거는 듯한 자연스러운 '~해요', '~더라고요' 구어체로 작성하고, 모바일에서 읽기 쉽게 문단을 적절히 나누세요."
+        },
+        summary: {
+          label: "핵심 요약/불릿",
+          instruction: "중요한 내용만 추려 항목별 불릿 리스트(• 또는 -)로 깔끔하게 구조화하세요."
+        },
+        translate_en: {
+          label: "영어 번역",
+          instruction: "화자의 의도를 정확히 파악해 군더더기와 말실수를 정리한 뒤, 자연스러운 비즈니스/안내 영어 문장으로 번역하세요."
+        },
+        translate_ja: {
+          label: "일본어 번역",
+          instruction: "화자의 의도를 정확히 파악해 군더더기와 말실수를 정리한 뒤, 자연스럽고 정중한 일본어 문장으로 번역하세요."
+        }
+      };
+
+      var state = {
+        apiKey: localStorage.getItem(STORAGE_KEYS.API_KEY) || "",
+        model: localStorage.getItem(STORAGE_KEYS.MODEL) || DEFAULT_MODEL,
+        customModel: localStorage.getItem(STORAGE_KEYS.CUSTOM_MODEL) || "",
+        activePreset: localStorage.getItem(STORAGE_KEYS.PRESET) || "default",
+        dictionary: safeParseJSON(localStorage.getItem(STORAGE_KEYS.DICT), []),
+        history: safeParseJSON(localStorage.getItem(STORAGE_KEYS.HISTORY), []),
+        highAccuracyAudioMode: false,
+        isRecording: false,
+        isPushToTalk: false,
+        isProcessingAI: false,
+        isHandsFreeOpen: false,
+        recognition: null,
+        mediaRecorder: null,
+        audioChunks: [],
+        audioStream: null,
+        sessionPrefixText: ""
+      };
+
+      function safeParseJSON(raw, fallback) {
+        try {
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      // =====================================================================
+      // 3. DOM Elements
+      // =====================================================================
+      var htmlEl = document.documentElement;
+      var themeToggleBtn = document.getElementById("themeToggleBtn");
+
+      var openApiBtn = document.getElementById("openApiBtn");
+      var apiStatusDot = document.getElementById("apiStatusDot");
+      var apiModal = document.getElementById("apiModal");
+      var closeApiBtn = document.getElementById("closeApiBtn");
+      var apiKeyInput = document.getElementById("apiKeyInput");
+      var toggleApiKeyVisBtn = document.getElementById("toggleApiKeyVisBtn");
+      var modelSelect = document.getElementById("modelSelect");
+      var customModelInput = document.getElementById("customModelInput");
+      var apiTestStatus = document.getElementById("apiTestStatus");
+      var testApiBtn = document.getElementById("testApiBtn");
+      var saveApiBtn = document.getElementById("saveApiBtn");
+      var deleteApiBtn = document.getElementById("deleteApiBtn");
+      var activeModelHint = document.getElementById("activeModelHint");
+
+      var openDictBtn = document.getElementById("openDictBtn");
+      var closeDictBtn = document.getElementById("closeDictBtn");
+      var dictModal = document.getElementById("dictModal");
+      var dictAddForm = document.getElementById("dictAddForm");
+      var dictTermInput = document.getElementById("dictTermInput");
+      var dictChipsWrap = document.getElementById("dictChipsWrap");
+      var dictCountBadge = document.getElementById("dictCountBadge");
+
+      var openHistoryBtn = document.getElementById("openHistoryBtn");
+      var closeHistoryBtn = document.getElementById("closeHistoryBtn");
+      var historyDrawerOverlay = document.getElementById("historyDrawerOverlay");
+      var historyList = document.getElementById("historyList");
+      var historyCountBadge = document.getElementById("historyCountBadge");
+      var clearAllHistoryBtn = document.getElementById("clearAllHistoryBtn");
+      var clearConfirmBar = document.getElementById("clearConfirmBar");
+      var cancelClearHistoryBtn = document.getElementById("cancelClearHistoryBtn");
+      var confirmClearHistoryBtn = document.getElementById("confirmClearHistoryBtn");
+
+      var presetBtns = document.querySelectorAll(".preset-btn");
+      var audioModeToggle = document.getElementById("audioModeToggle");
+      var audioModeDot = document.getElementById("audioModeDot");
+
+      var recordBtn = document.getElementById("recordBtn");
+      var recordRipple = document.getElementById("recordRipple");
+      var micIcon = document.getElementById("micIcon");
+      var stopIcon = document.getElementById("stopIcon");
+      var waveformIndicator = document.getElementById("waveformIndicator");
+      var recordStatusText = document.getElementById("recordStatusText");
+      var recordSubStatus = document.getElementById("recordSubStatus");
+      var liveBadge = document.getElementById("liveBadge");
+      var rawTextInput = document.getElementById("rawTextInput");
+      var clearRawBtn = document.getElementById("clearRawBtn");
+      var polishBtn = document.getElementById("polishBtn");
+
+      var activePresetLabel = document.getElementById("activePresetLabel");
+      var charCountLabel = document.getElementById("charCountLabel");
+      var copyOutputBtn = document.getElementById("copyOutputBtn");
+      var outputLoading = document.getElementById("outputLoading");
+      var outputContentWrap = document.getElementById("outputContentWrap");
+      var polishedOutput = document.getElementById("polishedOutput");
+      var quickEditChips = document.querySelectorAll(".quick-edit-chip");
+      var customEditForm = document.getElementById("customEditForm");
+      var customEditInput = document.getElementById("customEditInput");
+
+      var openHandsFreeBtn = document.getElementById("openHandsFreeBtn");
+      var handsFreeOverlay = document.getElementById("handsFreeOverlay");
+      var hfPresetBadge = document.getElementById("hfPresetBadge");
+      var hfAutoCopyToggle = document.getElementById("hfAutoCopyToggle");
+      var hfTouchArea = document.getElementById("hfTouchArea");
+      var hfIconWrap = document.getElementById("hfIconWrap");
+      var hfMicSvg = document.getElementById("hfMicSvg");
+      var hfSpinnerSvg = document.getElementById("hfSpinnerSvg");
+      var hfCheckSvg = document.getElementById("hfCheckSvg");
+      var hfStatusTitle = document.getElementById("hfStatusTitle");
+      var hfStatusSub = document.getElementById("hfStatusSub");
+      var hfPreviewBox = document.getElementById("hfPreviewBox");
+      var hfCopyBtn = document.getElementById("hfCopyBtn");
+      var hfCloseBtn = document.getElementById("hfCloseBtn");
+
+      var toastEl = document.getElementById("toast");
+      var toastText = document.getElementById("toastText");
+
+      // =====================================================================
+      // 4. Utilities
+      // =====================================================================
+      var toastTimer = null;
+      function showToast(msg) {
+        toastText.textContent = msg;
+        toastEl.classList.remove("opacity-0", "translate-y-3");
+        toastEl.classList.add("opacity-100", "translate-y-0");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.add("opacity-0", "translate-y-3");
+          toastEl.classList.remove("opacity-100", "translate-y-0");
+        }, 2500);
+      }
+
+      function vibrate(pattern) {
+        if (navigator.vibrate) {
+          try { navigator.vibrate(pattern); } catch (e) {}
+        }
+      }
+
+      function copyText(text, silent) {
+        if (!text) return false;
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = false;
+        try {
+          ok = document.execCommand("copy");
+        } catch (e) {}
+        document.body.removeChild(ta);
+        if (!ok && navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(function () {});
+          ok = true;
+        }
+        if (ok && !silent) showToast("클립보드에 복사되었습니다!");
+        else if (!ok && !silent) showToast("복사에 실패했습니다. 직접 선택해 복사해 주세요.");
+        return ok;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function getEffectiveModel() {
+        var custom = (state.customModel || "").trim().replace(/^models\//i, "");
+        if (custom) return custom;
+        return (state.model || DEFAULT_MODEL).trim().replace(/^models\//i, "");
+      }
+
+      // =====================================================================
+      // 5. Theme & API Settings Modal
+      // =====================================================================
+      function initTheme() {
+        var saved = localStorage.getItem(STORAGE_KEYS.THEME);
+        var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        htmlEl.classList.toggle("dark", saved === "dark" || (!saved && prefersDark));
+      }
+
+      themeToggleBtn.addEventListener("click", function () {
+        var isDark = htmlEl.classList.toggle("dark");
+        localStorage.setItem(STORAGE_KEYS.THEME, isDark ? "dark" : "light");
+      });
+
+      function updateApiStatusUI() {
+        var hasKey = Boolean(state.apiKey.trim());
+        apiStatusDot.className = hasKey
+          ? "w-2 h-2 rounded-full bg-emerald-500 shrink-0"
+          : "w-2 h-2 rounded-full bg-red-500 shrink-0";
+        activeModelHint.textContent = "모델: " + getEffectiveModel();
+      }
+
+      function openApiModal(showGuideToast) {
+        apiKeyInput.value = state.apiKey;
+        apiKeyInput.type = "password";
+        modelSelect.value = state.model || DEFAULT_MODEL;
+        customModelInput.value = state.customModel || "";
+        apiTestStatus.classList.add("hidden");
+        apiModal.classList.remove("hidden");
+        if (showGuideToast) showToast("먼저 Gemini API 키를 설정해 주세요.");
+      }
+
+      openApiBtn.addEventListener("click", function () {
+        openApiModal(false);
+      });
+      closeApiBtn.addEventListener("click", function () {
+        apiModal.classList.add("hidden");
+      });
+      apiModal.addEventListener("click", function (e) {
+        if (e.target === apiModal) apiModal.classList.add("hidden");
+      });
+
+      toggleApiKeyVisBtn.addEventListener("click", function () {
+        apiKeyInput.type = apiKeyInput.type === "password" ? "text" : "password";
+      });
+
+      saveApiBtn.addEventListener("click", function () {
+        var key = apiKeyInput.value.trim();
+        var model = modelSelect.value;
+        var customModel = customModelInput.value.trim().replace(/^models\//i, "");
+        if (!key) {
+          showToast("API 키를 입력해 주세요.");
+          return;
+        }
+        state.apiKey = key;
+        state.model = model;
+        state.customModel = customModel;
+        localStorage.setItem(STORAGE_KEYS.API_KEY, key);
+        localStorage.setItem(STORAGE_KEYS.MODEL, model);
+        localStorage.setItem(STORAGE_KEYS.CUSTOM_MODEL, customModel);
+        updateApiStatusUI();
+        apiModal.classList.add("hidden");
+        showToast("API 설정이 저장되었습니다.");
+      });
+
+      deleteApiBtn.addEventListener("click", function () {
+        state.apiKey = "";
+        apiKeyInput.value = "";
+        localStorage.removeItem(STORAGE_KEYS.API_KEY);
+        updateApiStatusUI();
+        apiTestStatus.classList.add("hidden");
+        showToast("저장된 API 키가 삭제되었습니다.");
+      });
+
+      testApiBtn.addEventListener("click", async function () {
+        var key = apiKeyInput.value.trim();
+        var custom = customModelInput.value.trim().replace(/^models\//i, "");
+        var model = custom || modelSelect.value;
+        if (!key) {
+          showToast("테스트할 API 키를 먼저 입력해 주세요.");
+          return;
+        }
+        testApiBtn.disabled = true;
+        testApiBtn.textContent = "테스트 중...";
+        apiTestStatus.className = "px-3.5 py-2.5 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300";
+        apiTestStatus.textContent = "Gemini API에 연결을 확인하고 있습니다...";
+        apiTestStatus.classList.remove("hidden");
+
+        try {
+          var url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(key);
+          var res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ role: "user", parts: [{ text: "Reply OK" }] }]
+            })
+          });
+          if (!res.ok) {
+            var errData = await res.json().catch(function () { return {}; });
+            var errMsg = (errData && errData.error && errData.error.message) ? errData.error.message : ("HTTP " + res.status);
+            throw new Error(errMsg);
+          }
+          apiTestStatus.className = "px-3.5 py-2.5 rounded-xl text-xs font-medium bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800";
+          apiTestStatus.textContent = "연결 성공! (" + model + " 사용 가능)";
+        } catch (err) {
+          apiTestStatus.className = "px-3.5 py-2.5 rounded-xl text-xs font-medium bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800";
+          apiTestStatus.textContent = "연결 실패: " + err.message;
+        } finally {
+          testApiBtn.disabled = false;
+          testApiBtn.textContent = "연결 테스트";
+        }
+      });
+
+      // =====================================================================
+      // 6. Presets & High-Accuracy Audio Toggle
+      // =====================================================================
+      function renderPresets() {
+        presetBtns.forEach(function (btn) {
+          var isActive = btn.dataset.preset === state.activePreset;
+          btn.className = isActive
+            ? "preset-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all border bg-indigo-600 text-white border-indigo-600 shadow-sm"
+            : "preset-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all border bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800";
+        });
+        var label = (PRESETS[state.activePreset] || PRESETS.default).label;
+        activePresetLabel.textContent = label;
+        hfPresetBadge.textContent = label;
+      }
+
+      presetBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.activePreset = btn.dataset.preset;
+          localStorage.setItem(STORAGE_KEYS.PRESET, state.activePreset);
+          renderPresets();
+        });
+      });
+
+      audioModeToggle.addEventListener("click", function () {
+        state.highAccuracyAudioMode = !state.highAccuracyAudioMode;
+        audioModeToggle.classList.toggle("border-indigo-400", state.highAccuracyAudioMode);
+        audioModeToggle.classList.toggle("bg-indigo-50", state.highAccuracyAudioMode);
+        audioModeToggle.classList.toggle("dark:bg-indigo-950/50", state.highAccuracyAudioMode);
+        audioModeToggle.classList.toggle("text-indigo-700", state.highAccuracyAudioMode);
+        audioModeToggle.classList.toggle("dark:text-indigo-300", state.highAccuracyAudioMode);
+        audioModeDot.className = state.highAccuracyAudioMode
+          ? "w-2 h-2 rounded-full bg-indigo-500 transition-colors"
+          : "w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-600 transition-colors";
+        showToast(state.highAccuracyAudioMode ? "고정밀 오디오 모드 켜짐" : "실시간 받아쓰기 모드로 전환됨");
+      });
+
+      // =====================================================================
+      // 7. Gemini API Calls
+      // =====================================================================
+      function ensureApiKey() {
+        if (!state.apiKey.trim()) {
+          if (state.isHandsFreeOpen) closeHandsFree();
+          openApiModal(true);
+          return false;
+        }
+        return true;
+      }
+
+      function buildSystemPrompt() {
+        var preset = PRESETS[state.activePreset] || PRESETS.default;
+        var dictSection = state.dictionary.length
+          ? "\n\n[개인 사전 — 아래 고유명사/용어는 반드시 정확한 표기로 유지하세요]\n" + state.dictionary.map(function (t) { return "- " + t; }).join("\n")
+          : "";
+
+        return (
+          "당신은 'My Typeless'의 AI 음성 받아쓰기 에디터입니다.\n" +
+          "사용자의 발화(텍스트 또는 오디오)를 아래 규칙에 따라 다듬어 최종 텍스트만 바로 출력하세요.\n\n" +
+          "[핵심 규칙]\n" +
+          "1. 군더더기('음', '어', '그게', '약간', '막', '뭐지' 등)와 불필요한 반복을 제거하세요.\n" +
+          "2. 말하다가 정정한 경우(예: '화요일, 아 아니 수요일') 이전 내용을 버리고 최종 의도만 남기세요.\n" +
+          "3. 맞춤법·띄어쓰기·문장부호를 교정하고 읽기 편하게 정돈하세요.\n" +
+          "4. 사용자가 말하지 않은 내용을 지어내지 마세요.\n" +
+          "5. 인사말, 설명, 따옴표 없이 최종 결과 텍스트만 출력하세요.\n\n" +
+          "[적용할 스타일]\n" +
+          preset.instruction +
+          dictSection
+        );
+      }
+
+      async function callGemini(payload) {
+        var model = getEffectiveModel();
+        var url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(state.apiKey);
+        var res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) {
+          var errData = await res.json().catch(function () { return {}; });
+          var errMsg = (errData && errData.error && errData.error.message) ? errData.error.message : ("HTTP " + res.status);
+          throw new Error(errMsg);
+        }
+        var data = await res.json();
+        var candidates = data && data.candidates;
+        var parts = candidates && candidates[0] && candidates[0].content && candidates[0].content.parts;
+        var text = parts ? parts.map(function (p) { return p.text || ""; }).join("") : "";
+        if (!text.trim()) throw new Error("AI 응답이 비어 있습니다.");
+        return text.trim();
+      }
+
+      function setAILoading(loading) {
+        state.isProcessingAI = loading;
+        polishBtn.disabled = loading;
+        outputLoading.classList.toggle("hidden", !loading);
+        outputContentWrap.classList.toggle("opacity-40", loading);
+        outputContentWrap.classList.toggle("pointer-events-none", loading);
+        if (state.isHandsFreeOpen && loading) {
+          setHandsFreeState("processing");
+        }
+      }
+
+      async function polishText(rawText) {
+        var trimmed = rawText.trim();
+        if (!trimmed) {
+          showToast("다듬을 텍스트가 없습니다.");
+          if (state.isHandsFreeOpen) setHandsFreeState("idle");
+          return;
+        }
+        if (!ensureApiKey()) return;
+
+        setAILoading(true);
+        try {
+          var polished = await callGemini({
+            systemInstruction: { parts: [{ text: buildSystemPrompt() }] },
+            contents: [{ role: "user", parts: [{ text: trimmed }] }]
+          });
+          onPolishSuccess(trimmed, polished);
+        } catch (err) {
+          showToast("AI 오류: " + err.message);
+          if (state.isHandsFreeOpen) setHandsFreeState("idle");
+        } finally {
+          setAILoading(false);
+        }
+      }
+
+      async function polishAudioBlob(blob, mimeType) {
+        if (!ensureApiKey()) return;
+        setAILoading(true);
+        try {
+          var base64Audio = await new Promise(function (resolve, reject) {
+            var reader = new FileReader();
+            reader.onloadend = function () {
+              var result = reader.result || "";
+              resolve(result.split(",")[1]);
+            };
+            reader.onerror = reject;
+            reader.readAsDataURL(blob);
+          });
+
+          var polished = await callGemini({
+            systemInstruction: { parts: [{ text: buildSystemPrompt() }] },
+            contents: [{
+              role: "user",
+              parts: [
+                { text: "첨부된 음성을 정확히 받아쓰고, 시스템 규칙과 스타일에 맞게 다듬어 최종 텍스트만 출력하세요." },
+                { inline_data: { mime_type: mimeType || "audio/webm", data: base64Audio } }
+              ]
+            }]
+          });
+          var rawNote = rawTextInput.value.trim() || "(고정밀 오디오 인식)";
+          onPolishSuccess(rawNote, polished);
+        } catch (err) {
+          showToast("오디오 AI 오류: " + err.message);
+          if (state.isHandsFreeOpen) setHandsFreeState("idle");
+        } finally {
+          setAILoading(false);
+        }
+      }
+
+      function onPolishSuccess(rawText, polished) {
+        polishedOutput.value = polished;
+        updateCharCount();
+        saveToHistory(rawText, polished);
+        vibrate([30, 50, 30]);
+
+        if (state.isHandsFreeOpen) {
+          setHandsFreeState("done", polished);
+          if (hfAutoCopyToggle.checked) {
+            copyText(polished, true);
+            showToast("정돈 완료 및 자동 복사되었습니다!");
+          }
+        } else {
+          showToast("AI 다듬기가 완료되었습니다!");
+        }
+      }
+
+      async function applyQuickEdit(instruction) {
+        var current = polishedOutput.value.trim();
+        if (!current) {
+          showToast("먼저 다듬어진 결과가 있어야 수정할 수 있어요.");
+          return;
+        }
+        if (!ensureApiKey()) return;
+
+        setAILoading(true);
+        try {
+          var updated = await callGemini({
+            systemInstruction: {
+              parts: [{ text: "당신은 전문 한국어 텍스트 에디터입니다. 주어진 텍스트를 요청에 맞게 수정하여 최종 텍스트만 바로 출력하세요." }]
+            },
+            contents: [{ role: "user", parts: [{ text: "[현재 텍스트]\n" + current + "\n\n[수정 요청]\n" + instruction }] }]
+          });
+          polishedOutput.value = updated;
+          updateCharCount();
+          showToast("수정이 적용되었습니다!");
+        } catch (err) {
+          showToast("수정 오류: " + err.message);
+        } finally {
+          setAILoading(false);
+        }
+      }
+
+      function updateCharCount() {
+        var len = polishedOutput.value.length;
+        charCountLabel.textContent = len.toLocaleString() + "자";
+        copyOutputBtn.disabled = len === 0;
+        hfCopyBtn.disabled = len === 0;
+      }
+      polishedOutput.addEventListener("input", updateCharCount);
+
+      // =====================================================================
+      // 8. Speech Recognition & MediaRecorder
+      // =====================================================================
+      var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+      function updateMainRecordUI(recording) {
+        if (recording) {
+          recordBtn.classList.remove("bg-indigo-600", "hover:bg-indigo-700", "shadow-indigo-500/25");
+          recordBtn.classList.add("bg-red-500", "hover:bg-red-600", "shadow-glowRed");
+          recordRipple.classList.remove("hidden");
+          micIcon.classList.add("hidden");
+          stopIcon.classList.remove("hidden");
+          waveformIndicator.classList.remove("hidden");
+          waveformIndicator.classList.add("flex");
+          liveBadge.classList.remove("hidden");
+          recordStatusText.textContent = "듣고 있어요... (탭하여 녹음 종료)";
+          recordSubStatus.textContent = state.highAccuracyAudioMode ? "고정밀 오디오 녹음 중" : "실시간 받아쓰기 중";
+        } else {
+          recordBtn.classList.add("bg-indigo-600", "hover:bg-indigo-700", "shadow-indigo-500/25");
+          recordBtn.classList.remove("bg-red-500", "hover:bg-red-600", "shadow-glowRed");
+          recordRipple.classList.add("hidden");
+          micIcon.classList.remove("hidden");
+          stopIcon.classList.add("hidden");
+          waveformIndicator.classList.add("hidden");
+          waveformIndicator.classList.remove("flex");
+          liveBadge.classList.add("hidden");
+          recordStatusText.innerHTML = '버튼을 탭하거나 <kbd class="hidden sm:inline-block px-1.5 py-0.5 text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-md">Space</kbd><span class="hidden sm:inline"> 를 길게 눌러</span> 말해보세요';
+          recordSubStatus.textContent = "말을 멈추면 AI가 군더더기를 없애고 깔끔하게 정돈합니다";
+        }
+      }
+
+      async function startRecording(isPTT) {
+        if (state.isRecording || state.isProcessingAI) return;
+        state.isRecording = true;
+        state.isPushToTalk = Boolean(isPTT);
+
+        if (state.isHandsFreeOpen) {
+          rawTextInput.value = "";
+          state.sessionPrefixText = "";
+        } else {
+          var existing = rawTextInput.value.trim();
+          state.sessionPrefixText = existing ? existing + " " : "";
+        }
+
+        vibrate(40);
+        updateMainRecordUI(true);
+        if (state.isHandsFreeOpen) setHandsFreeState("recording");
+
+        var useAudioRecorder = state.highAccuracyAudioMode || !SpeechRecognition;
+
+        if (useAudioRecorder) {
+          try {
+            state.audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            state.audioChunks = [];
+            var mimeType = (window.MediaRecorder && MediaRecorder.isTypeSupported("audio/webm")) ? "audio/webm" : "audio/mp4";
+            state.mediaRecorder = new MediaRecorder(state.audioStream, { mimeType: mimeType });
+            state.mediaRecorder.ondataavailable = function (e) {
+              if (e.data && e.data.size > 0) state.audioChunks.push(e.data);
+            };
+            state.mediaRecorder.onstop = function () {
+              var blob = new Blob(state.audioChunks, { type: mimeType });
+              if (state.audioStream) {
+                state.audioStream.getTracks().forEach(function (t) { t.stop(); });
+                state.audioStream = null;
+              }
+              if (blob.size > 800) polishAudioBlob(blob, mimeType);
+              else if (state.isHandsFreeOpen) setHandsFreeState("idle");
+            };
+            state.mediaRecorder.start();
+          } catch (err) {
+            showToast("마이크 권한을 허용해 주세요.");
+            stopRecording(true);
+            return;
+          }
+        }
+
+        if (SpeechRecognition) {
+          try {
+            var rec = new SpeechRecognition();
+            rec.lang = "ko-KR";
+            rec.continuous = true;
+            rec.interimResults = true;
+
+            rec.onresult = function (event) {
+              var sessionFinal = "";
+              var sessionInterim = "";
+              for (var i = 0; i < event.results.length; i++) {
+                var seg = event.results[i][0].transcript;
+                if (event.results[i].isFinal) {
+                  sessionFinal += seg + " ";
+                } else {
+                  sessionInterim += seg;
+                }
+              }
+              var combined = (state.sessionPrefixText + sessionFinal + sessionInterim).replace(/\s+/g, " ").trim();
+              rawTextInput.value = combined;
+              if (state.isHandsFreeOpen) {
+                hfPreviewBox.textContent = combined || "듣고 있어요...";
+                hfPreviewBox.classList.remove("hidden");
+              }
+            };
+
+            rec.onerror = function (event) {
+              if (event.error === "not-allowed") {
+                showToast("마이크 권한이 차단되어 있습니다.");
+                stopRecording(true);
+              }
+            };
+
+            rec.onend = function () {
+              if (state.isRecording && state.recognition === rec) {
+                var cur = rawTextInput.value.trim();
+                state.sessionPrefixText = cur ? cur + " " : "";
+                try { rec.start(); } catch (e) {}
+              }
+            };
+
+            state.recognition = rec;
+            rec.start();
+          } catch (err) {
+            if (!useAudioRecorder) {
+              showToast("음성 인식을 시작할 수 없습니다.");
+              stopRecording(true);
+            }
+          }
+        }
+      }
+
+      function stopRecording(cancelled) {
+        if (!state.isRecording) return;
+        state.isRecording = false;
+        state.isPushToTalk = false;
+        vibrate(25);
+        updateMainRecordUI(false);
+
+        if (state.recognition) {
+          var rec = state.recognition;
+          state.recognition = null;
+          try { rec.stop(); } catch (e) {}
+        }
+
+        var usedAudioRecorder = Boolean(state.mediaRecorder && state.mediaRecorder.state !== "inactive");
+        if (usedAudioRecorder) {
+          if (cancelled) {
+            state.mediaRecorder.onstop = null;
+            if (state.audioStream) {
+              state.audioStream.getTracks().forEach(function (t) { t.stop(); });
+              state.audioStream = null;
+            }
+          }
+          try { state.mediaRecorder.stop(); } catch (e) {}
+          state.mediaRecorder = null;
+        } else if (!cancelled) {
+          var text = rawTextInput.value.trim();
+          if (text) {
+            polishText(text);
+          } else if (state.isHandsFreeOpen) {
+            setHandsFreeState("idle");
+          }
+        } else if (state.isHandsFreeOpen) {
+          setHandsFreeState("idle");
+        }
+      }
+
+      recordBtn.addEventListener("click", function () {
+        if (state.isRecording) stopRecording(false);
+        else startRecording(false);
+      });
+
+      window.addEventListener("keydown", function (e) {
+        if (e.code !== "Space" || e.repeat) return;
+        var tag = document.activeElement ? document.activeElement.tagName : "";
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+        if (!apiModal.classList.contains("hidden") || !dictModal.classList.contains("hidden") || !historyDrawerOverlay.classList.contains("hidden")) return;
+        e.preventDefault();
+        if (!state.isRecording) startRecording(true);
+      });
+
+      window.addEventListener("keyup", function (e) {
+        if (e.code === "Space" && state.isRecording && state.isPushToTalk) {
+          e.preventDefault();
+          stopRecording(false);
+        }
+      });
+
+      // =====================================================================
+      // 9. Hands-Free Mode
+      // =====================================================================
+      function setHandsFreeState(mode, previewText) {
+        handsFreeOverlay.classList.remove("bg-slate-900", "bg-red-600", "bg-indigo-700", "bg-emerald-600");
+        hfMicSvg.classList.add("hidden");
+        hfSpinnerSvg.classList.add("hidden");
+        hfCheckSvg.classList.add("hidden");
+        hfIconWrap.classList.remove("animate-pulse");
+
+        if (mode === "idle") {
+          handsFreeOverlay.classList.add("bg-slate-900");
+          hfMicSvg.classList.remove("hidden");
+          hfStatusTitle.textContent = "화면 아무 곳이나 탭해서 녹음";
+          hfStatusSub.textContent = "손등이나 팔꿈치로도 편하게 누를 수 있어요";
+          hfPreviewBox.classList.add("hidden");
+        } else if (mode === "recording") {
+          handsFreeOverlay.classList.add("bg-red-600");
+          hfMicSvg.classList.remove("hidden");
+          hfIconWrap.classList.add("animate-pulse");
+          hfStatusTitle.textContent = "듣고 있어요... (다시 탭하면 종료)";
+          hfStatusSub.textContent = state.highAccuracyAudioMode ? "고정밀 오디오 녹음 중" : "실시간 음성 인식 중";
+          hfPreviewBox.textContent = "말씀해 주세요...";
+          hfPreviewBox.classList.remove("hidden");
+        } else if (mode === "processing") {
+          handsFreeOverlay.classList.add("bg-indigo-700");
+          hfSpinnerSvg.classList.remove("hidden");
+          hfStatusTitle.textContent = "AI가 문장을 다듬고 있어요";
+          hfStatusSub.textContent = "잠시만 기다려 주세요...";
+        } else if (mode === "done") {
+          handsFreeOverlay.classList.add("bg-emerald-600");
+          hfCheckSvg.classList.remove("hidden");
+          hfStatusTitle.textContent = "정돈 완료! (다시 탭해서 새 녹음)";
+          hfStatusSub.textContent = hfAutoCopyToggle.checked ? "클립보드에 자동 복사되었습니다" : "아래 '복사하기' 버튼을 눌러 복사하세요";
+          hfPreviewBox.textContent = previewText || "";
+          hfPreviewBox.classList.remove("hidden");
+        }
+      }
+
+      function openHandsFree() {
+        if (!ensureApiKey()) return;
+        state.isHandsFreeOpen = true;
+        handsFreeOverlay.classList.remove("hidden");
+        setHandsFreeState("idle");
+      }
+
+      function closeHandsFree() {
+        if (state.isRecording) stopRecording(true);
+        state.isHandsFreeOpen = false;
+        handsFreeOverlay.classList.add("hidden");
+      }
+
+      openHandsFreeBtn.addEventListener("click", openHandsFree);
+      hfCloseBtn.addEventListener("click", closeHandsFree);
+      hfCopyBtn.addEventListener("click", function () {
+        copyText(polishedOutput.value, false);
+      });
+
+      hfTouchArea.addEventListener("click", function () {
+        if (state.isProcessingAI) return;
+        if (state.isRecording) stopRecording(false);
+        else startRecording(false);
+      });
+
+      var savedAutoCopy = localStorage.getItem(STORAGE_KEYS.HF_AUTOCOPY);
+      if (savedAutoCopy !== null) hfAutoCopyToggle.checked = savedAutoCopy === "true";
+      hfAutoCopyToggle.addEventListener("change", function () {
+        localStorage.setItem(STORAGE_KEYS.HF_AUTOCOPY, String(hfAutoCopyToggle.checked));
+      });
+
+      // =====================================================================
+      // 10. Manual Polish, Copy, Quick Edits
+      // =====================================================================
+      polishBtn.addEventListener("click", function () {
+        polishText(rawTextInput.value);
+      });
+
+      clearRawBtn.addEventListener("click", function () {
+        rawTextInput.value = "";
+        state.sessionPrefixText = "";
+        rawTextInput.focus();
+      });
+
+      copyOutputBtn.addEventListener("click", function () {
+        copyText(polishedOutput.value, false);
+      });
+
+      quickEditChips.forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          applyQuickEdit(chip.dataset.edit);
+        });
+      });
+
+      customEditForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var cmd = customEditInput.value.trim();
+        if (!cmd) return;
+        customEditInput.value = "";
+        applyQuickEdit(cmd);
+      });
+
+      // =====================================================================
+      // 11. Personal Dictionary
+      // =====================================================================
+      function renderDictionary() {
+        dictCountBadge.textContent = state.dictionary.length;
+        if (state.dictionary.length === 0) {
+          dictChipsWrap.innerHTML = '<p class="w-full text-center py-8 text-xs text-slate-400">등록된 단어가 없습니다. 자주 쓰는 고유명사를 추가해 보세요.</p>';
+          return;
+        }
+        dictChipsWrap.innerHTML = state.dictionary
+          .map(function (term, idx) {
+            return (
+              '<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800/80">' +
+              "<span>" + escapeHtml(term) + "</span>" +
+              '<button data-dict-del="' + idx + '" type="button" class="text-indigo-400 hover:text-red-500 transition" aria-label="삭제">✕</button>' +
+              "</span>"
+            );
+          })
+          .join("");
+
+        dictChipsWrap.querySelectorAll("[data-dict-del]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            state.dictionary.splice(Number(btn.dataset.dictDel), 1);
+            localStorage.setItem(STORAGE_KEYS.DICT, JSON.stringify(state.dictionary));
+            renderDictionary();
+          });
+        });
+      }
+
+      dictAddForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var term = dictTermInput.value.trim();
+        if (!term) return;
+        if (state.dictionary.indexOf(term) === -1) {
+          state.dictionary.unshift(term);
+          localStorage.setItem(STORAGE_KEYS.DICT, JSON.stringify(state.dictionary));
+          renderDictionary();
+          showToast('"' + term + '"이(가) 사전에 추가되었습니다.');
+        }
+        dictTermInput.value = "";
+      });
+
+      openDictBtn.addEventListener("click", function () {
+        dictModal.classList.remove("hidden");
+      });
+      closeDictBtn.addEventListener("click", function () {
+        dictModal.classList.add("hidden");
+      });
+      dictModal.addEventListener("click", function (e) {
+        if (e.target === dictModal) dictModal.classList.add("hidden");
+      });
+
+      // =====================================================================
+      // 12. Local History (Max 30 Items)
+      // =====================================================================
+      function saveToHistory(rawText, polishedText) {
+        var entry = {
+          id: String(Date.now()),
+          date: new Date().toLocaleString("ko-KR", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }),
+          style: (PRESETS[state.activePreset] || PRESETS.default).label,
+          rawText: rawText,
+          polishedText: polishedText
+        };
+        state.history.unshift(entry);
+        if (state.history.length > 30) state.history.pop();
+        localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(state.history));
+        renderHistory();
+      }
+
+      function renderHistory() {
+        historyCountBadge.textContent = state.history.length;
+        if (state.history.length === 0) {
+          historyList.innerHTML = '<p class="text-center py-12 text-xs text-slate-400">저장된 기록이 없습니다.</p>';
+          return;
+        }
+        historyList.innerHTML = state.history
+          .map(function (item) {
+            return (
+              '<div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-800 space-y-2">' +
+              '<div class="flex items-center justify-between text-[11px] text-slate-400">' +
+              '<span class="px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-medium">' + escapeHtml(item.style) + "</span>" +
+              "<span>" + escapeHtml(item.date) + "</span>" +
+              "</div>" +
+              '<p class="text-xs sm:text-sm text-slate-800 dark:text-slate-200 line-clamp-3 whitespace-pre-wrap">' + escapeHtml(item.polishedText) + "</p>" +
+              '<div class="flex items-center justify-end gap-1.5 pt-1">' +
+              '<button data-hist-copy="' + item.id + '" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">복사</button>' +
+              '<button data-hist-load="' + item.id + '" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">불러오기</button>' +
+              '<button data-hist-del="' + item.id + '" type="button" class="px-2 py-1 rounded-lg text-[11px] text-slate-400 hover:text-red-500">삭제</button>' +
+              "</div>" +
+              "</div>"
+            );
+          })
+          .join("");
+
+        historyList.querySelectorAll("[data-hist-copy]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var item = state.history.find(function (h) { return h.id === btn.dataset.histCopy; });
+            if (item) copyText(item.polishedText, false);
+          });
+        });
+
+        historyList.querySelectorAll("[data-hist-load]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var item = state.history.find(function (h) { return h.id === btn.dataset.histLoad; });
+            if (item) {
+              rawTextInput.value = item.rawText;
+              polishedOutput.value = item.polishedText;
+              updateCharCount();
+              historyDrawerOverlay.classList.add("hidden");
+              showToast("기록을 불러왔습니다.");
+            }
+          });
+        });
+
+        historyList.querySelectorAll("[data-hist-del]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            state.history = state.history.filter(function (h) { return h.id !== btn.dataset.histDel; });
+            localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(state.history));
+            renderHistory();
+          });
+        });
+      }
+
+      openHistoryBtn.addEventListener("click", function () {
+        clearConfirmBar.classList.add("hidden");
+        historyDrawerOverlay.classList.remove("hidden");
+      });
+      closeHistoryBtn.addEventListener("click", function () {
+        historyDrawerOverlay.classList.add("hidden");
+      });
+      historyDrawerOverlay.addEventListener("click", function (e) {
+        if (e.target === historyDrawerOverlay) historyDrawerOverlay.classList.add("hidden");
+      });
+
+      clearAllHistoryBtn.addEventListener("click", function () {
+        if (state.history.length > 0) clearConfirmBar.classList.remove("hidden");
+      });
+      cancelClearHistoryBtn.addEventListener("click", function () {
+        clearConfirmBar.classList.add("hidden");
+      });
+      confirmClearHistoryBtn.addEventListener("click", function () {
+        state.history = [];
+        localStorage.setItem(STORAGE_KEYS.HISTORY, "[]");
+        clearConfirmBar.classList.add("hidden");
+        renderHistory();
+        showToast("모든 기록이 삭제되었습니다.");
+      });
+
+      // =====================================================================
+      // 13. Initialize App
+      // =====================================================================
+      initTheme();
+      updateApiStatusUI();
+      renderPresets();
+      renderDictionary();
+      renderHistory();
+      updateCharCount();
+    });
+  </script>
+</body>
+</html>
