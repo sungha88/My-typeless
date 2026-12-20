@@ -239,7 +239,7 @@
         <textarea id="rawTextInput" rows="3" placeholder="마이크로 말하면 여기에 표시됩니다. 텍스트를 직접 붙여넣고 'AI 다듬기'를 눌러도 됩니다." class="w-full rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 px-4 py-3 text-sm text-slate-800 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 resize-y transition"></textarea>
 
         <div class="mt-3 flex items-center justify-between gap-2">
-          <span id="activeModelHint" class="text-[11px] text-slate-400 dark:text-slate-500 truncate">모델: gemini-2.5-flash</span>
+          <span id="activeModelHint" class="text-[11px] text-slate-400 dark:text-slate-500 truncate">모델: gemini-3.5-flash-lite</span>
           <button id="polishBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-indigo-600 hover:bg-slate-800 dark:hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold shadow-sm transition active:scale-[0.98] disabled:opacity-50 shrink-0">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
@@ -390,7 +390,7 @@
         <div>
           <label for="apiKeyInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Google Gemini API 키</label>
           <div class="relative">
-            <input id="apiKeyInput" type="password" autocomplete="off" placeholder="AIzaSy..." class="w-full pl-3.5 pr-11 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+            <input id="apiKeyInput" type="password" autocomplete="off" placeholder="AIzaSy... 또는 AQ..." class="w-full pl-3.5 pr-11 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
             <button id="toggleApiKeyVisBtn" type="button" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200" title="키 보기/숨기기">
               <svg id="eyeIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
@@ -407,10 +407,18 @@
         <div>
           <label for="modelSelect" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Gemini 모델 선택</label>
           <select id="modelSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40">
-            <option value="gemini-2.5-flash">gemini-2.5-flash (기본 추천)</option>
-            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (초고속/저비용)</option>
-            <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (기본 추천)</option>
+            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (폴백 / 초고속)</option>
+            <option value="gemini-2.0-flash">gemini-2.0-flash (폴백)</option>
+            <option value="custom">직접 입력 (커스텀 모델 ID)</option>
           </select>
+        </div>
+
+        <!-- Custom Model ID Input -->
+        <div id="customModelWrap" class="hidden">
+          <label for="customModelInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">커스텀 모델 ID</label>
+          <input id="customModelInput" type="text" autocomplete="off" placeholder="예: gemini-3.5-flash-lite 또는 gemini-2.5-flash-lite" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+          <p class="text-[11px] text-slate-400 mt-1">models/ 접두사 없이 모델 ID만 입력하세요.</p>
         </div>
 
         <!-- Test Result Banner -->
@@ -557,6 +565,7 @@
     const STORAGE_KEYS = {
       API_KEY: "my_typeless_api_key",
       MODEL: "my_typeless_model",
+      MODEL_MODE: "my_typeless_model_mode",
       THEME: "my_typeless_theme",
       DICT: "my_typeless_dictionary",
       HISTORY: "my_typeless_history",
@@ -591,13 +600,13 @@
       },
       translate_ja: {
         label: "일본어 번역",
-        instruction: "화자의 의도를 정확히 파악해 군더더기와 말실수를 정리한 뒤, 자연스러운 정중체(입니다/합니다체) 일본어로 번역하세요.",
-      },
-    };
+    const DEFAULT_MODEL = "gemini-3.5-flash-lite";
+    const FALLBACK_MODELS = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-2.0-flash"];
 
     const state = {
       apiKey: localStorage.getItem(STORAGE_KEYS.API_KEY) || "",
-      model: localStorage.getItem(STORAGE_KEYS.MODEL) || "gemini-2.5-flash",
+      model: localStorage.getItem(STORAGE_KEYS.MODEL) || DEFAULT_MODEL,
+      modelMode: localStorage.getItem(STORAGE_KEYS.MODEL_MODE) || "preset",
       activePreset: localStorage.getItem(STORAGE_KEYS.PRESET) || "default",
       dictionary: JSON.parse(localStorage.getItem(STORAGE_KEYS.DICT) || "[]"),
       history: JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY) || "[]"),
@@ -629,6 +638,8 @@
       apiKeyInput: document.getElementById("apiKeyInput"),
       toggleApiKeyVisBtn: document.getElementById("toggleApiKeyVisBtn"),
       modelSelect: document.getElementById("modelSelect"),
+      customModelWrap: document.getElementById("customModelWrap"),
+      customModelInput: document.getElementById("customModelInput"),
       apiTestStatus: document.getElementById("apiTestStatus"),
       testApiBtn: document.getElementById("testApiBtn"),
       saveApiBtn: document.getElementById("saveApiBtn"),
@@ -764,58 +775,81 @@
       els.apiStatusDot.className = hasKey
         ? "w-2 h-2 rounded-full bg-emerald-500 shrink-0"
         : "w-2 h-2 rounded-full bg-red-500 shrink-0";
-      els.activeModelHint.textContent = `모델: ${state.model}`;
+      els.activeModelHint.textContent = `모델: ${state.model || DEFAULT_MODEL}`;
+    }
+
+    function normalizeModelId(raw) {
+      return String(raw || "").trim().replace(/^models\//i, "");
+    }
+
+    function syncCustomModelVisibility() {
+      const isCustom = els.modelSelect.value === "custom";
+      els.customModelWrap.classList.toggle("hidden", !isCustom);
+      if (isCustom && !els.customModelInput.value.trim()) {
+        els.customModelInput.value = state.model || DEFAULT_MODEL;
+      }
+    }
+
+    function getSelectedModalModel(fallbackToState = false) {
+      if (els.modelSelect.value === "custom") {
+        const customId = normalizeModelId(els.customModelInput.value);
+        if (customId) return customId;
+        return fallbackToState ? normalizeModelId(state.model) || DEFAULT_MODEL : "";
+      }
+      return normalizeModelId(els.modelSelect.value) || DEFAULT_MODEL;
     }
 
     function openApiModal(showGuideToast = false) {
       els.apiKeyInput.value = state.apiKey;
       els.apiKeyInput.type = "password";
-      els.modelSelect.value = state.model;
+      const normalized = normalizeModelId(state.model) || DEFAULT_MODEL;
+      const isPresetOption = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-2.0-flash"].includes(normalized);
+      if (state.modelMode === "custom" || !isPresetOption) {
+        els.modelSelect.value = "custom";
+        els.customModelInput.value = normalized;
+      } else {
+        els.modelSelect.value = normalized;
+        els.customModelInput.value = "";
+      }
+      syncCustomModelVisibility();
       els.apiTestStatus.classList.add("hidden");
       els.apiModal.classList.remove("hidden");
       if (showGuideToast) showToast("먼저 Gemini API 키를 설정해 주세요.");
     }
 
-    els.openApiBtn.addEventListener("click", () => openApiModal(false));
-    els.closeApiBtn.addEventListener("click", () => els.apiModal.classList.add("hidden"));
-    els.apiModal.addEventListener("click", (e) => {
-      if (e.target === els.apiModal) els.apiModal.classList.add("hidden");
-    });
-
-    els.toggleApiKeyVisBtn.addEventListener("click", () => {
-      els.apiKeyInput.type = els.apiKeyInput.type === "password" ? "text" : "password";
-    });
-
+    els.modelSelect.addEventListener("change", syncCustomModelVisibility);
     els.saveApiBtn.addEventListener("click", () => {
       const key = els.apiKeyInput.value.trim();
-      const model = els.modelSelect.value;
+      const isCustom = els.modelSelect.value === "custom";
+      const model = getSelectedModalModel(false);
       if (!key) {
         showToast("API 키를 입력해 주세요.");
         return;
       }
+      if (!model) {
+        showToast("커스텀 모델 ID를 입력해 주세요.");
+        return;
+      }
       state.apiKey = key;
       state.model = model;
+      state.modelMode = isCustom ? "custom" : "preset";
       localStorage.setItem(STORAGE_KEYS.API_KEY, key);
       localStorage.setItem(STORAGE_KEYS.MODEL, model);
+      localStorage.setItem(STORAGE_KEYS.MODEL_MODE, state.modelMode);
       updateApiStatusUI();
       els.apiModal.classList.add("hidden");
-      showToast("API 설정이 브라우저에 저장되었습니다.");
-    });
-
-    els.deleteApiBtn.addEventListener("click", () => {
-      state.apiKey = "";
-      localStorage.removeItem(STORAGE_KEYS.API_KEY);
-      els.apiKeyInput.value = "";
-      els.apiTestStatus.classList.add("hidden");
-      updateApiStatusUI();
-      showToast("저장된 API 키가 삭제되었습니다.");
+      showToast(`API 설정이 저장되었습니다. (${model})`);
     });
 
     els.testApiBtn.addEventListener("click", async () => {
       const key = els.apiKeyInput.value.trim();
-      const model = els.modelSelect.value;
+      const model = getSelectedModalModel(false);
       if (!key) {
         showToast("테스트할 API 키를 먼저 입력해 주세요.");
+        return;
+      }
+      if (!model) {
+        showToast("커스텀 모델 ID를 입력해 주세요.");
         return;
       }
       els.testApiBtn.disabled = true;
@@ -825,18 +859,29 @@
       els.apiTestStatus.classList.remove("hidden");
 
       try {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
-        const res = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: "OK" }] }] }),
-        });
-        if (!res.ok) {
+        const candidates = [model, ...FALLBACK_MODELS.filter((m) => m !== model)];
+        let usedModel = null;
+        let lastError = null;
+
+        for (const candidate of candidates) {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(candidate)}:generateContent?key=${encodeURIComponent(key)}`;
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: "OK" }] }] }),
+          });
+          if (res.ok) {
+            usedModel = candidate;
+            break;
+          }
           const errData = await res.json().catch(() => ({}));
-          throw new Error(errData?.error?.message || `HTTP ${res.status}`);
+          lastError = new Error(errData?.error?.message || `HTTP ${res.status}`);
         }
+
+        if (!usedModel) throw lastError || new Error("연결에 실패했습니다.");
+        const fallbackNote = usedModel !== model ? ` (폴백 ${usedModel} 연결됨)` : "";
         els.apiTestStatus.className = "px-3.5 py-2.5 rounded-xl text-xs font-medium bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800";
-        els.apiTestStatus.textContent = `연결 성공! (${model} 사용 가능)`;
+        els.apiTestStatus.textContent = `연결 성공! (${usedModel} 사용 가능)${fallbackNote}`;
       } catch (err) {
         els.apiTestStatus.className = "px-3.5 py-2.5 rounded-xl text-xs font-medium bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800";
         els.apiTestStatus.textContent = `연결 실패: ${err.message}`;
@@ -915,16 +960,37 @@ ${preset.instruction}${dictSection}`;
     }
 
     async function callGemini(payload) {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(state.model)}:generateContent?key=${encodeURIComponent(state.apiKey)}`;
-      const res = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      if (!res.ok) {
+      const primary = normalizeModelId(state.model) || DEFAULT_MODEL;
+      const candidates = [primary, ...FALLBACK_MODELS.filter((m) => m !== primary)];
+      let lastError = null;
+
+      for (let i = 0; i < candidates.length; i++) {
+        const candidate = candidates[i];
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(candidate)}:generateContent?key=${encodeURIComponent(state.apiKey)}`;
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!text) throw new Error("AI 응답이 비어 있습니다.");
+          if (i > 0) {
+            state.model = candidate;
+            localStorage.setItem(STORAGE_KEYS.MODEL, candidate);
+            updateApiStatusUI();
+          }
+          return text.trim();
+        }
         const errData = await res.json().catch(() => ({}));
-        throw new Error(errData?.error?.message || `HTTP ${res.status}`);
+        lastError = new Error(errData?.error?.message || `HTTP ${res.status}`);
+        const shouldFallback = res.status === 404 || /no longer available|not found|unsupported/i.test(lastError.message);
+        if (!shouldFallback) throw lastError;
       }
+
+      throw lastError || new Error("AI 요청에 실패했습니다.");
+    }
       const data = await res.json();
       const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
       if (!text) throw new Error("AI 응답이 비어 있습니다.");
